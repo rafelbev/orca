@@ -13,6 +13,7 @@ import {
   resolveDefaultHermesHome,
   resolveHermesActiveProfileHome
 } from './hermes-default-home'
+import { resolveHermesUserLaunchArgs } from './hermes-acp-user-launch-args'
 import { HERMES_TRANSCRIPT_IMPORT } from './hermes-transcript-import'
 import { deliverHermesInstructions } from '../acp/launch/acp-instructions'
 import { publishHermesSessionToolEnv } from './hermes-session-tool-env'
@@ -51,6 +52,9 @@ export const HERMES_LAUNCH_SPEC: AcpLaunchSpec = {
   command: 'hermes',
   // No bypass flag: Hermes freezes launch flags into the session, so full access answers requests.
   args: () => ['acp'],
+  // Forward the user's -p/--profile from agentDefaultArgs. Hermes pre-scans it across argv and
+  // overrides HERMES_HOME, so it beats the ambient profile the account binding pins.
+  userLaunchArgs: (tokens) => resolveHermesUserLaunchArgs(tokens),
   env: {},
   // Bare `--version` checks for updates over the network first.
   versionArgs: ['acp'],
